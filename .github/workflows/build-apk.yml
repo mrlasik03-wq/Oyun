@@ -25,8 +25,8 @@ jobs:
 
       - name: Install dependencies and Capacitor
         run: |
-          npm install
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npm install --legacy-peer-deps
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob --legacy-peer-deps
           npm run build
           npx cap init "Numerik Bulmaca" "com.numerik.bulmaca" --web-dir=dist || true
           npx cap add android || true

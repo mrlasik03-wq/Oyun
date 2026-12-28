@@ -1,0 +1,54 @@
+name: Build Signed APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies and Capacitor
+        run: |
+          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npm run build
+          npx cap init "Numerik Bulmaca" "com.numerik.bulmaca" --web-dir=dist || true
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Configure AdMob App ID
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-9898526534071465~9075138993"/>\n    </application>|g' $MANIFEST
+
+      - name: Generate Keystore and Build Signed APK
+        run: |
+          cd android
+          keytool -genkey -v -keystore release-key.keystore -alias numerik -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Numerik, OU=Game, O=Numerik, L=Istanbul, S=Istanbul, C=TR"
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=$(pwd)/release-key.keystore \
+            -Pandroid.injected.signing.store.password=123456 \
+            -Pandroid.injected.signing.key.alias=numerik \
+            -Pandroid.injected.signing.key.password=123456
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: numerik-bulmaca-signed-apk
+          path: android/app/build/outputs/apk/release/app-release.apk

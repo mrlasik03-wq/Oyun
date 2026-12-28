@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { AdMob } from '@capacitor-community/admob';
+const INTERSTITIAL_AD_ID = 'ca-app-pub-9898526534071465/9591190498';
 import {
   STAGE_DURATION_SECONDS,
   TOTAL_LEVELS,

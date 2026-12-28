@@ -72,6 +72,12 @@ function buildStage(
 }
 
 export default function App() {
+    useEffect(() => {
+    AdMob.initialize({ initializeForTesting: false })
+      .then(() => AdMob.prepareInterstitial({ adId: INTERSTITIAL_AD_ID, isTesting: false }))
+      .then(() => AdMob.showInterstitial())
+      .catch(() => {});
+  }, []);
   const [initialSetup] = useState<{
     stats: StoredStats;
     difficulty: Difficulty;

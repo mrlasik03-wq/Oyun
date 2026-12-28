@@ -28,8 +28,9 @@ jobs:
           npm install --legacy-peer-deps
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob --legacy-peer-deps
           npm run build
-          npx cap init "Numerik Bulmaca" "com.numerik.bulmaca" --web-dir=dist || true
-          npx cap add android || true
+          rm -f capacitor.config.ts
+          printf '{\n  "appId": "com.numerik.bulmaca",\n  "appName": "Numerik Bulmaca",\n  "webDir": "dist"\n}\n' > capacitor.config.json
+          npx cap add android
           npx cap sync android
 
       - name: Configure AdMob App ID

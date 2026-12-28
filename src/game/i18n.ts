@@ -1,0 +1,832 @@
+export type LanguageCode = 'tr' | 'ru' | 'es' | 'zh' | 'en' | 'fr';
+
+export interface LanguageOption {
+  code: LanguageCode;
+  nativeName: string;
+  shortLabel: string;
+  locale: string;
+}
+
+export const LANGUAGES: ReadonlyArray<LanguageOption> = [
+  { code: 'tr', nativeName: 'Türkçe', shortLabel: 'TR', locale: 'tr-TR' },
+  { code: 'ru', nativeName: 'Русский', shortLabel: 'RU', locale: 'ru-RU' },
+  { code: 'es', nativeName: 'Español', shortLabel: 'ES', locale: 'es-ES' },
+  { code: 'zh', nativeName: '中文', shortLabel: 'ZH', locale: 'zh-CN' },
+  { code: 'en', nativeName: 'English', shortLabel: 'EN', locale: 'en-US' },
+  { code: 'fr', nativeName: 'Français', shortLabel: 'FR', locale: 'fr-FR' },
+];
+
+export const LANGUAGE_CODES: ReadonlyArray<LanguageCode> = LANGUAGES.map((l) => l.code);
+
+export function isLanguageCode(value: unknown): value is LanguageCode {
+  return typeof value === 'string' && LANGUAGE_CODES.includes(value as LanguageCode);
+}
+
+export function getLanguageMeta(code: LanguageCode): LanguageOption {
+  return LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[0];
+}
+
+export function formatNumber(value: number, code: LanguageCode): string {
+  return value.toLocaleString(getLanguageMeta(code).locale);
+}
+
+export interface Translations {
+  appTitle: string;
+  menuSubtitle: string;
+  play: string;
+  leaderboard: string;
+  howToPlay: string;
+  settings: string;
+  languageLabel: string;
+  chooseLanguage: string;
+  mute: string;
+  unmute: string;
+  levelLabel: (n: string) => string;
+  levelShort: (n: number) => string;
+  layerTooltip: (difficultyLabel: string) => string;
+  easy: string;
+  easyFull: string;
+  medium: string;
+  hard: string;
+  hardFull: string;
+  timedTooltip: string;
+  heartsAria: (hearts: number, max: number) => string;
+  heartFull: string;
+  heartBroken: string;
+  guideTooltip: string;
+  homeMenu: string;
+  tutorialFirst: string;
+  tutorialFirstWarn: string;
+  tutorialSecond: string;
+  tutorialSecondWarn: string;
+  colorMapAria: string;
+  toolBreak: string;
+  toolBreakAria: string;
+  toolBreakTitle: string;
+  toolFlag: string;
+  toolFlagAria: string;
+  toolFlagTitle: string;
+  toolHint: string;
+  toolHintAria: (left: number) => string;
+  toolHintTitle: (left: number) => string;
+  toolReset: string;
+  toolResetAria: string;
+  toolResetTitle: string;
+  toolbarAria: string;
+  settingsTitle: string;
+  closeSettings: string;
+  blockAppearance: string;
+  classicFruit: string;
+  classicFruitDesc: string;
+  numberedCandy: string;
+  numberedCandyDesc: string;
+  backgroundMusic: string;
+  soundEffects: string;
+  on: string;
+  off: string;
+  close: string;
+  ok: string;
+  continueBtn: string;
+  understood: string;
+  retry: string;
+  mainMenu: string;
+  rankingTab: string;
+  recordsTab: string;
+  you: string;
+  jumpToMe: string;
+  nextRankNeed: (n: string) => string;
+  nextRankShort: (n: string) => string;
+  atTheTop: string;
+  atTheTopShort: string;
+  solved: string;
+  streak: string;
+  bestStreak: string;
+  bestTimes: string;
+  rankUpTitle: string;
+  levelCompleteTitle: string;
+  timeUpTitle: string;
+  timeUpSubtitle: string;
+  defeatTitle: string;
+  defeatSubtitle: string;
+  brokenCount: string;
+  elapsedTime: string;
+  howToTitle: string;
+  howToRuleHeading: string;
+  howToBreakDesc: string;
+  howToFlagDesc: string;
+  howToHighlightTitle: string;
+  howToHighlightDesc: string;
+  howToLayersTitle: string;
+  howToLayersDesc: string;
+  ruleGuideAria: string;
+  colorNames: Record<number, string>;
+  blockNames: Record<number, string>;
+  ruleItemAria: (color: string, value: number) => string;
+  loadingPercent: (pct: number) => string;
+  loadingToMenuLine1: string;
+  loadingToMenuLine2: string;
+  loadingGameLine1: string;
+  loadingGameLine2: string;
+  loadingAriaMenu: (pct: number) => string;
+  loadingAriaGame: (pct: number) => string;
+  boardAria: (size: number) => string;
+  clueAria: (
+    row: number,
+    col: number,
+    name: string,
+    value: number,
+    rowRem: number,
+    colRem: number,
+    hasProgress: boolean,
+    satisfied: boolean
+  ) => string;
+  playableAria: (row: number, col: number, stateLabel: string) => string;
+  cellFilled: string;
+  cellFlagged: string;
+  cellWrong: string;
+  cellEmpty: string;
+  darkBlock: string;
+  darkBlockCracked: string;
+  whiteBlock: string;
+}
+
+const TR: Translations = {
+  appTitle: 'Nümerik Bulmaca',
+  menuSubtitle: 'Tatlı Sayı Bulmacası',
+  play: 'OYNA',
+  leaderboard: 'SIRALAMA',
+  howToPlay: 'NASIL OYNANIR?',
+  settings: 'Ayarlar',
+  languageLabel: 'Dil',
+  chooseLanguage: 'Dil Seç',
+  mute: 'Sesi kapat',
+  unmute: 'Sesi aç',
+  levelLabel: (n) => `Bölüm ${n}`,
+  levelShort: (n) => `B${n}`,
+  layerTooltip: (d) => `Pasta katmanı (${d})`,
+  easy: 'Kolay',
+  easyFull: 'Çok Kolay',
+  medium: 'Orta',
+  hard: 'Zor',
+  hardFull: 'Çok Zor',
+  timedTooltip: 'Orta zorluk kalan süre (10 dakika)',
+  heartsAria: (h, m) => `Kalan can: ${h} / ${m}`,
+  heartFull: 'Kalp',
+  heartBroken: 'Kırık Kalp',
+  guideTooltip: 'Kural rehberi',
+  homeMenu: 'Ana menü',
+  tutorialFirst: 'Her renkli bloğun bir sayısı vardır; o satır ve sütunda tam o kadar doğru kare seçmen gerekir.',
+  tutorialFirstWarn: 'Emin olmadığında rastgele dokunma, yoksa yanlış olur.',
+  tutorialSecond: 'Sadece emin olduğun kareleri kır; kırmayacağın kareleri beyaz blokla işaretle.',
+  tutorialSecondWarn: 'Her yanlış hamlede 1 can gider.',
+  colorMapAria: 'Blok renk ve sayı karşılıkları',
+  toolBreak: 'Kır',
+  toolBreakAria: 'Bitter kır modu',
+  toolBreakTitle: 'Kır (X)',
+  toolFlag: 'İşaretle',
+  toolFlagAria: 'Güvenli kare işaretle modu',
+  toolFlagTitle: 'İşaretle (X)',
+  toolHint: 'İpucu',
+  toolHintAria: (left) => `İpucu al (${left} kaldı)`,
+  toolHintTitle: (left) => `İpucu (${left}) — H`,
+  toolReset: 'Sıfırla',
+  toolResetAria: 'Bu bulmacayı sıfırla',
+  toolResetTitle: 'Sıfırla (R)',
+  toolbarAria: 'Oyun kontrolleri',
+  settingsTitle: 'Ayarlar',
+  closeSettings: 'Ayarları kapat',
+  blockAppearance: 'Blok Görünümü',
+  classicFruit: 'Klasik Meyve',
+  classicFruitDesc: 'Sade meyve jölesi',
+  numberedCandy: 'Rakamlı Şeker',
+  numberedCandyDesc: 'Sayı baskılı bloklar',
+  backgroundMusic: 'Arka Plan Müziği',
+  soundEffects: 'Ses Efektleri',
+  on: 'Açık',
+  off: 'Kapalı',
+  close: 'Kapat',
+  ok: 'TAMAM',
+  continueBtn: 'DEVAM ET',
+  understood: 'Anladım',
+  retry: 'TEKRAR DENE',
+  mainMenu: 'ANA MENÜ',
+  rankingTab: 'Sıralama (100)',
+  recordsTab: 'Rekorlarım',
+  you: 'Sen',
+  jumpToMe: 'Yerime Git',
+  nextRankNeed: (n) => `Üst sıra için +${n}`,
+  nextRankShort: (n) => `+${n}`,
+  atTheTop: 'Zirvedesin!',
+  atTheTopShort: 'Zirve!',
+  solved: 'Çözülen',
+  streak: 'Seri',
+  bestStreak: 'En İyi',
+  bestTimes: 'En İyi Bölüm Süreleri',
+  rankUpTitle: 'YÜKSELDİN!',
+  levelCompleteTitle: 'BÖLÜM TAMAM!',
+  timeUpTitle: 'SÜRE DOLDU!',
+  timeUpSubtitle: 'Süren sona erdi, tekrar dene!',
+  defeatTitle: 'KAYBETTİN!',
+  defeatSubtitle: 'Tüm canların bitti, tekrar dene!',
+  brokenCount: 'Kırılan',
+  elapsedTime: 'Süre',
+  howToTitle: 'Nasıl Oynanır?',
+  howToRuleHeading: 'Her renkli blok enine VE dikine kaç kare kırılacağını gösterir',
+  howToBreakDesc: 'Hedef kareleri kır',
+  howToFlagDesc: 'Boş kareleri beyaz yap',
+  howToHighlightTitle: 'Satır/Sütun Vurgusu:',
+  howToHighlightDesc: 'Renkli bir bloğa dokun veya üzerine gel; izlediği hattı ve kalan sayıyı gör.',
+  howToLayersTitle: 'Katmanlar:',
+  howToLayersDesc: '3 can hakkın var. Tüm hedefleri kırınca waffle parçalanır ve alt katman açılır.',
+  ruleGuideAria: 'Görsel oyun kuralı rehberi',
+  colorNames: { 1: 'Mavi', 2: 'Yeşil', 3: 'Kırmızı', 4: 'Mor', 5: 'Turuncu', 6: 'Sarı' },
+  blockNames: { 1: 'Mavi Blok', 2: 'Yeşil Blok', 3: 'Kırmızı Blok', 4: 'Mor Blok', 5: 'Turuncu Blok', 6: 'Sarı Blok' },
+  ruleItemAria: (c, v) => `${c}: ${v} dikine ve ${v} yanına`,
+  loadingPercent: (pct) => `YÜKLENİYOR... %${pct}`,
+  loadingToMenuLine1: 'Ana menüye dönülüyor',
+  loadingToMenuLine2: 'Tatlı bir mola...',
+  loadingGameLine1: 'Yeni bulmacalar hazırlanıyor',
+  loadingGameLine2: 'Sayılar tatlanıyor...',
+  loadingAriaMenu: (pct) => `Ana menüye dönülüyor, yüzde ${pct}`,
+  loadingAriaGame: (pct) => `Oyun yükleniyor, yüzde ${pct}`,
+  boardAria: (size) => `${size}x${size} bulmaca tahtası`,
+  clueAria: (r, c, name, v, rr, cr, hp, sat) =>
+    `Satır ${r + 1}, Sütun ${c + 1}, ${name} (satırda ${v}, sütunda ${v})${hp ? `, enine ${rr}, dikine ${cr} kaldı` : ''}${sat ? ', tamamlandı' : ''}`,
+  playableAria: (r, c, s) => `Satır ${r + 1}, Sütun ${c + 1}, ${s} kare`,
+  cellFilled: 'dolu',
+  cellFlagged: 'işaretli',
+  cellWrong: 'hatalı',
+  cellEmpty: 'boş',
+  darkBlock: 'Bitter Çikolata Blok',
+  darkBlockCracked: 'Hatalı Kırık Bitter Çikolata Blok',
+  whiteBlock: 'Güvenli Beyaz Çikolata Blok',
+};
+
+const EN: Translations = {
+  appTitle: 'Numeric Puzzle',
+  menuSubtitle: 'Sweet Number Puzzle',
+  play: 'PLAY',
+  leaderboard: 'RANKING',
+  howToPlay: 'HOW TO PLAY?',
+  settings: 'Settings',
+  languageLabel: 'Language',
+  chooseLanguage: 'Choose Language',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  levelLabel: (n) => `Level ${n}`,
+  levelShort: (n) => `L${n}`,
+  layerTooltip: (d) => `Cake layer (${d})`,
+  easy: 'Easy',
+  easyFull: 'Very Easy',
+  medium: 'Medium',
+  hard: 'Hard',
+  hardFull: 'Very Hard',
+  timedTooltip: 'Medium difficulty time limit (10 min)',
+  heartsAria: (h, m) => `Lives left: ${h} / ${m}`,
+  heartFull: 'Heart',
+  heartBroken: 'Broken Heart',
+  guideTooltip: 'Rule guide',
+  homeMenu: 'Main menu',
+  tutorialFirst: 'Each colored block shows a number; break exactly that many correct squares in its row and column.',
+  tutorialFirstWarn: 'Do not tap randomly when unsure, or it counts as a mistake.',
+  tutorialSecond: 'Only break squares you are sure about; mark safe squares with a white block.',
+  tutorialSecondWarn: 'Every wrong move costs 1 life.',
+  colorMapAria: 'Block colors and numbers',
+  toolBreak: 'Break',
+  toolBreakAria: 'Break mode',
+  toolBreakTitle: 'Break (X)',
+  toolFlag: 'Mark',
+  toolFlagAria: 'Mark safe square mode',
+  toolFlagTitle: 'Mark (X)',
+  toolHint: 'Hint',
+  toolHintAria: (left) => `Use hint (${left} left)`,
+  toolHintTitle: (left) => `Hint (${left}) — H`,
+  toolReset: 'Reset',
+  toolResetAria: 'Reset this puzzle',
+  toolResetTitle: 'Reset (R)',
+  toolbarAria: 'Game controls',
+  settingsTitle: 'Settings',
+  closeSettings: 'Close settings',
+  blockAppearance: 'Block Style',
+  classicFruit: 'Classic Fruit',
+  classicFruitDesc: 'Plain fruit jelly',
+  numberedCandy: 'Numbered Candy',
+  numberedCandyDesc: 'Numbered blocks',
+  backgroundMusic: 'Background Music',
+  soundEffects: 'Sound Effects',
+  on: 'On',
+  off: 'Off',
+  close: 'Close',
+  ok: 'OK',
+  continueBtn: 'CONTINUE',
+  understood: 'Got it',
+  retry: 'TRY AGAIN',
+  mainMenu: 'MAIN MENU',
+  rankingTab: 'Ranking (100)',
+  recordsTab: 'My Records',
+  you: 'You',
+  jumpToMe: 'Find Me',
+  nextRankNeed: (n) => `+${n} to rank up`,
+  nextRankShort: (n) => `+${n}`,
+  atTheTop: 'Top #1!',
+  atTheTopShort: '#1!',
+  solved: 'Solved',
+  streak: 'Streak',
+  bestStreak: 'Best',
+  bestTimes: 'Best Level Times',
+  rankUpTitle: 'RANKED UP!',
+  levelCompleteTitle: 'LEVEL CLEAR!',
+  timeUpTitle: 'TIME UP!',
+  timeUpSubtitle: 'Time ran out, try again!',
+  defeatTitle: 'GAME OVER!',
+  defeatSubtitle: 'Out of lives, try again!',
+  brokenCount: 'Cleared',
+  elapsedTime: 'Time',
+  howToTitle: 'How to Play?',
+  howToRuleHeading: 'Each colored block shows how many squares to break across AND down',
+  howToBreakDesc: 'Break target squares',
+  howToFlagDesc: 'Mark empty squares white',
+  howToHighlightTitle: 'Row/Column Guide:',
+  howToHighlightDesc: 'Tap or hover a colored block to see its line and remaining count.',
+  howToLayersTitle: 'Layers:',
+  howToLayersDesc: 'You have 3 lives. Clear all targets to shatter the waffle and reveal the next layer.',
+  ruleGuideAria: 'Visual game rule guide',
+  colorNames: { 1: 'Blue', 2: 'Green', 3: 'Red', 4: 'Purple', 5: 'Orange', 6: 'Yellow' },
+  blockNames: { 1: 'Blue Block', 2: 'Green Block', 3: 'Red Block', 4: 'Purple Block', 5: 'Orange Block', 6: 'Yellow Block' },
+  ruleItemAria: (c, v) => `${c}: ${v} down and ${v} across`,
+  loadingPercent: (pct) => `LOADING... ${pct}%`,
+  loadingToMenuLine1: 'Returning to menu',
+  loadingToMenuLine2: 'Taking a sweet break...',
+  loadingGameLine1: 'Preparing new puzzles',
+  loadingGameLine2: 'Sweetening the numbers...',
+  loadingAriaMenu: (pct) => `Returning to main menu, ${pct} percent`,
+  loadingAriaGame: (pct) => `Loading game, ${pct} percent`,
+  boardAria: (size) => `${size}x${size} puzzle board`,
+  clueAria: (r, c, name, v, rr, cr, hp, sat) =>
+    `Row ${r + 1}, Column ${c + 1}, ${name} (${v} in row, ${v} in column)${hp ? `, ${rr} across, ${cr} down left` : ''}${sat ? ', completed' : ''}`,
+  playableAria: (r, c, s) => `Row ${r + 1}, Column ${c + 1}, ${s} square`,
+  cellFilled: 'cleared',
+  cellFlagged: 'marked',
+  cellWrong: 'wrong',
+  cellEmpty: 'empty',
+  darkBlock: 'Dark Chocolate Block',
+  darkBlockCracked: 'Wrong Cracked Dark Chocolate Block',
+  whiteBlock: 'Safe White Chocolate Block',
+};
+
+const RU: Translations = {
+  appTitle: 'Числовая Головоломка',
+  menuSubtitle: 'Сладкая Числовая Игра',
+  play: 'ИГРАТЬ',
+  leaderboard: 'РЕЙТИНГ',
+  howToPlay: 'КАК ИГРАТЬ?',
+  settings: 'Настройки',
+  languageLabel: 'Язык',
+  chooseLanguage: 'Выбрать язык',
+  mute: 'Выключить звук',
+  unmute: 'Включить звук',
+  levelLabel: (n) => `Уровень ${n}`,
+  levelShort: (n) => `У${n}`,
+  layerTooltip: (d) => `Слой торта (${d})`,
+  easy: 'Легко',
+  easyFull: 'Очень легко',
+  medium: 'Средне',
+  hard: 'Сложно',
+  hardFull: 'Очень сложно',
+  timedTooltip: 'Лимит времени на среднем уровне (10 мин)',
+  heartsAria: (h, m) => `Осталось жизней: ${h} / ${m}`,
+  heartFull: 'Сердце',
+  heartBroken: 'Разбитое сердце',
+  guideTooltip: 'Памятка правил',
+  homeMenu: 'Главное меню',
+  tutorialFirst: 'Каждый цветной блок означает число; выберите ровно столько верных клеток в его строке и столбце.',
+  tutorialFirstWarn: 'Не нажимайте наугад, иначе это будет ошибка.',
+  tutorialSecond: 'Ломайте только точные клетки; безопасные отмечайте белым блоком.',
+  tutorialSecondWarn: 'Каждая ошибка отнимает 1 жизнь.',
+  colorMapAria: 'Соответствие цветов и чисел',
+  toolBreak: 'Ломать',
+  toolBreakAria: 'Режим ломания',
+  toolBreakTitle: 'Ломать (X)',
+  toolFlag: 'Метка',
+  toolFlagAria: 'Режим отметки',
+  toolFlagTitle: 'Метка (X)',
+  toolHint: 'Подсказка',
+  toolHintAria: (left) => `Подсказка (осталось ${left})`,
+  toolHintTitle: (left) => `Подсказка (${left}) — H`,
+  toolReset: 'Сброс',
+  toolResetAria: 'Сбросить головоломку',
+  toolResetTitle: 'Сброс (R)',
+  toolbarAria: 'Управление игрой',
+  settingsTitle: 'Настройки',
+  closeSettings: 'Закрыть настройки',
+  blockAppearance: 'Вид блоков',
+  classicFruit: 'Фрукты',
+  classicFruitDesc: 'Гладкое желе',
+  numberedCandy: 'С цифрами',
+  numberedCandyDesc: 'Блоки с числами',
+  backgroundMusic: 'Фоновая музыка',
+  soundEffects: 'Звуковые эффекты',
+  on: 'Вкл',
+  off: 'Выкл',
+  close: 'Закрыть',
+  ok: 'ОК',
+  continueBtn: 'ДАЛЕЕ',
+  understood: 'Понятно',
+  retry: 'ЗАНОВО',
+  mainMenu: 'МЕНЮ',
+  rankingTab: 'Рейтинг (100)',
+  recordsTab: 'Рекорды',
+  you: 'Вы',
+  jumpToMe: 'Найти меня',
+  nextRankNeed: (n) => `+${n} до места выше`,
+  nextRankShort: (n) => `+${n}`,
+  atTheTop: 'Вы №1!',
+  atTheTopShort: '№1!',
+  solved: 'Решено',
+  streak: 'Серия',
+  bestStreak: 'Лучшая',
+  bestTimes: 'Лучшее время',
+  rankUpTitle: 'ВЫШЕ!',
+  levelCompleteTitle: 'ПРОЙДЕНО!',
+  timeUpTitle: 'ВРЕМЯ ВЫШЛО!',
+  timeUpSubtitle: 'Время истекло, попробуйте ещё!',
+  defeatTitle: 'ПОРАЖЕНИЕ!',
+  defeatSubtitle: 'Жизни закончились, попробуйте ещё!',
+  brokenCount: 'Разбито',
+  elapsedTime: 'Время',
+  howToTitle: 'Как играть?',
+  howToRuleHeading: 'Цветной блок показывает, сколько клеток разбить по строке И столбцу',
+  howToBreakDesc: 'Разбейте нужные клетки',
+  howToFlagDesc: 'Отметьте пустые белым',
+  howToHighlightTitle: 'Подсветка линии:',
+  howToHighlightDesc: 'Нажмите или наведите на цветной блок, чтобы увидеть строку, столбец и остаток.',
+  howToLayersTitle: 'Слои:',
+  howToLayersDesc: 'У вас 3 жизни. Разбейте все цели, чтобы открыть следующий слой.',
+  ruleGuideAria: 'Визуальная памятка правил',
+  colorNames: { 1: 'Синий', 2: 'Зелёный', 3: 'Красный', 4: 'Фиолетовый', 5: 'Оранжевый', 6: 'Жёлтый' },
+  blockNames: { 1: 'Синий блок', 2: 'Зелёный блок', 3: 'Красный блок', 4: 'Фиолетовый блок', 5: 'Оранжевый блок', 6: 'Жёлтый блок' },
+  ruleItemAria: (c, v) => `${c}: ${v} вниз и ${v} вбок`,
+  loadingPercent: (pct) => `ЗАГРУЗКА... ${pct}%`,
+  loadingToMenuLine1: 'Возврат в меню',
+  loadingToMenuLine2: 'Сладкая пауза...',
+  loadingGameLine1: 'Готовим уровни',
+  loadingGameLine2: 'Числа становятся слаще...',
+  loadingAriaMenu: (pct) => `Возврат в меню, ${pct} процентов`,
+  loadingAriaGame: (pct) => `Загрузка игры, ${pct} процентов`,
+  boardAria: (size) => `Игровое поле ${size}x${size}`,
+  clueAria: (r, c, name, v, rr, cr, hp, sat) =>
+    `Строка ${r + 1}, столбец ${c + 1}, ${name} (${v} в строке и столбце)${hp ? `, осталось ${rr} и ${cr}` : ''}${sat ? ', готово' : ''}`,
+  playableAria: (r, c, s) => `Строка ${r + 1}, столбец ${c + 1}, ${s} клетка`,
+  cellFilled: 'разбита',
+  cellFlagged: 'отмечена',
+  cellWrong: 'ошибка',
+  cellEmpty: 'пуста',
+  darkBlock: 'Тёмный шоколадный блок',
+  darkBlockCracked: 'Ошибочный тёмный блок',
+  whiteBlock: 'Безопасный белый блок',
+};
+
+const ES: Translations = {
+  appTitle: 'Rompecabezas Numérico',
+  menuSubtitle: 'Dulce Puzzle de Números',
+  play: 'JUGAR',
+  leaderboard: 'CLASIFICACIÓN',
+  howToPlay: '¿CÓMO JUGAR?',
+  settings: 'Ajustes',
+  languageLabel: 'Idioma',
+  chooseLanguage: 'Elegir idioma',
+  mute: 'Silenciar',
+  unmute: 'Activar sonido',
+  levelLabel: (n) => `Nivel ${n}`,
+  levelShort: (n) => `N${n}`,
+  layerTooltip: (d) => `Capa de pastel (${d})`,
+  easy: 'Fácil',
+  easyFull: 'Muy Fácil',
+  medium: 'Media',
+  hard: 'Difícil',
+  hardFull: 'Muy Difícil',
+  timedTooltip: 'Límite de tiempo dificultad media (10 min)',
+  heartsAria: (h, m) => `Vidas restantes: ${h} / ${m}`,
+  heartFull: 'Corazón',
+  heartBroken: 'Corazón roto',
+  guideTooltip: 'Guía de reglas',
+  homeMenu: 'Menú principal',
+  tutorialFirst: 'Cada bloque de color indica un número; rompe exactamente esa cantidad en su fila y columna.',
+  tutorialFirstWarn: 'No toques al azar si dudas, o será un error.',
+  tutorialSecond: 'Rompe solo las casillas seguras; marca las vacías con el bloque blanco.',
+  tutorialSecondWarn: 'Cada error quita 1 vida.',
+  colorMapAria: 'Colores y números de bloques',
+  toolBreak: 'Romper',
+  toolBreakAria: 'Modo romper',
+  toolBreakTitle: 'Romper (X)',
+  toolFlag: 'Marcar',
+  toolFlagAria: 'Modo marcar',
+  toolFlagTitle: 'Marcar (X)',
+  toolHint: 'Pista',
+  toolHintAria: (left) => `Usar pista (quedan ${left})`,
+  toolHintTitle: (left) => `Pista (${left}) — H`,
+  toolReset: 'Reiniciar',
+  toolResetAria: 'Reiniciar este nivel',
+  toolResetTitle: 'Reiniciar (R)',
+  toolbarAria: 'Controles del juego',
+  settingsTitle: 'Ajustes',
+  closeSettings: 'Cerrar ajustes',
+  blockAppearance: 'Estilo de bloques',
+  classicFruit: 'Fruta Clásica',
+  classicFruitDesc: 'Gelatina lisa',
+  numberedCandy: 'Con Números',
+  numberedCandyDesc: 'Bloques numerados',
+  backgroundMusic: 'Música de fondo',
+  soundEffects: 'Efectos de sonido',
+  on: 'Sí',
+  off: 'No',
+  close: 'Cerrar',
+  ok: 'OK',
+  continueBtn: 'CONTINUAR',
+  understood: 'Entendido',
+  retry: 'REINTENTAR',
+  mainMenu: 'MENÚ',
+  rankingTab: 'Ranking (100)',
+  recordsTab: 'Récords',
+  you: 'Tú',
+  jumpToMe: 'Mi lugar',
+  nextRankNeed: (n) => `+${n} para subir`,
+  nextRankShort: (n) => `+${n}`,
+  atTheTop: '¡Eres #1!',
+  atTheTopShort: '#1!',
+  solved: 'Resueltos',
+  streak: 'Racha',
+  bestStreak: 'Mejor',
+  bestTimes: 'Mejores Tiempos',
+  rankUpTitle: '¡SUBISTE!',
+  levelCompleteTitle: '¡COMPLETADO!',
+  timeUpTitle: '¡SIN TIEMPO!',
+  timeUpSubtitle: 'Se acabó el tiempo, ¡inténtalo de nuevo!',
+  defeatTitle: '¡PERDISTE!',
+  defeatSubtitle: 'Sin vidas, ¡inténtalo de nuevo!',
+  brokenCount: 'Rotos',
+  elapsedTime: 'Tiempo',
+  howToTitle: '¿Cómo jugar?',
+  howToRuleHeading: 'Cada bloque de color muestra cuántas casillas romper en fila Y columna',
+  howToBreakDesc: 'Rompe las casillas objetivo',
+  howToFlagDesc: 'Marca vacías en blanco',
+  howToHighlightTitle: 'Guía de línea:',
+  howToHighlightDesc: 'Toca o pasa sobre un bloque de color para ver su fila, columna y restantes.',
+  howToLayersTitle: 'Capas:',
+  howToLayersDesc: 'Tienes 3 vidas. Rompe todos los objetivos para abrir la siguiente capa.',
+  ruleGuideAria: 'Guía visual de reglas',
+  colorNames: { 1: 'Azul', 2: 'Verde', 3: 'Rojo', 4: 'Morado', 5: 'Naranja', 6: 'Amarillo' },
+  blockNames: { 1: 'Bloque Azul', 2: 'Bloque Verde', 3: 'Bloque Rojo', 4: 'Bloque Morado', 5: 'Bloque Naranja', 6: 'Bloque Amarillo' },
+  ruleItemAria: (c, v) => `${c}: ${v} abajo y ${v} al lado`,
+  loadingPercent: (pct) => `CARGANDO... ${pct}%`,
+  loadingToMenuLine1: 'Volviendo al menú',
+  loadingToMenuLine2: 'Un dulce descanso...',
+  loadingGameLine1: 'Preparando niveles',
+  loadingGameLine2: 'Endulzando números...',
+  loadingAriaMenu: (pct) => `Volviendo al menú, ${pct} por ciento`,
+  loadingAriaGame: (pct) => `Cargando juego, ${pct} por ciento`,
+  boardAria: (size) => `Tablero ${size}x${size}`,
+  clueAria: (r, c, name, v, rr, cr, hp, sat) =>
+    `Fila ${r + 1}, Columna ${c + 1}, ${name} (${v} en fila y columna)${hp ? `, faltan ${rr} y ${cr}` : ''}${sat ? ', listo' : ''}`,
+  playableAria: (r, c, s) => `Fila ${r + 1}, Columna ${c + 1}, casilla ${s}`,
+  cellFilled: 'rota',
+  cellFlagged: 'marcada',
+  cellWrong: 'errónea',
+  cellEmpty: 'vacía',
+  darkBlock: 'Bloque de chocolate negro',
+  darkBlockCracked: 'Bloque erróneo',
+  whiteBlock: 'Bloque de chocolate blanco',
+};
+
+const ZH: Translations = {
+  appTitle: '数字巧克力拼图',
+  menuSubtitle: '甜蜜数字益智游戏',
+  play: '开始',
+  leaderboard: '排行榜',
+  howToPlay: '玩法说明',
+  settings: '设置',
+  languageLabel: '语言',
+  chooseLanguage: '选择语言',
+  mute: '静音',
+  unmute: '取消静音',
+  levelLabel: (n) => `第 ${n} 关`,
+  levelShort: (n) => `第${n}`,
+  layerTooltip: (d) => `蛋糕层 (${d})`,
+  easy: '简单',
+  easyFull: '非常简单',
+  medium: '中等',
+  hard: '困难',
+  hardFull: '非常困难',
+  timedTooltip: '中等难度限时（10分钟）',
+  heartsAria: (h, m) => `剩余生命: ${h} / ${m}`,
+  heartFull: '生命',
+  heartBroken: '破碎的心',
+  guideTooltip: '规则提示',
+  homeMenu: '主菜单',
+  tutorialFirst: '每个彩色方块代表一个数字；在其所在行和列中各击碎恰好对应数量的正确方块。',
+  tutorialFirstWarn: '不确定时不要乱点，否则会算作失误。',
+  tutorialSecond: '只击碎确定的方块；用白色方块标记安全格。',
+  tutorialSecondWarn: '每次点错会失去 1 条生命。',
+  colorMapAria: '方块颜色与数字对照',
+  toolBreak: '击碎',
+  toolBreakAria: '击碎模式',
+  toolBreakTitle: '击碎 (X)',
+  toolFlag: '标记',
+  toolFlagAria: '标记安全格模式',
+  toolFlagTitle: '标记 (X)',
+  toolHint: '提示',
+  toolHintAria: (left) => `使用提示（剩余 ${left}）`,
+  toolHintTitle: (left) => `提示 (${left}) — H`,
+  toolReset: '重置',
+  toolResetAria: '重置本关',
+  toolResetTitle: '重置 (R)',
+  toolbarAria: '游戏控制',
+  settingsTitle: '设置',
+  closeSettings: '关闭设置',
+  blockAppearance: '方块外观',
+  classicFruit: '经典水果',
+  classicFruitDesc: '纯色果冻',
+  numberedCandy: '数字糖果',
+  numberedCandyDesc: '带数字方块',
+  backgroundMusic: '背景音乐',
+  soundEffects: '音效',
+  on: '开',
+  off: '关',
+  close: '关闭',
+  ok: '确定',
+  continueBtn: '继续',
+  understood: '知道了',
+  retry: '重试',
+  mainMenu: '主菜单',
+  rankingTab: '排行榜 (100)',
+  recordsTab: '我的记录',
+  you: '你',
+  jumpToMe: '定位到我',
+  nextRankNeed: (n) => `距上一名差 +${n}`,
+  nextRankShort: (n) => `+${n}`,
+  atTheTop: '已登顶！',
+  atTheTopShort: '第1名!',
+  solved: '已通关',
+  streak: '连胜',
+  bestStreak: '最佳连胜',
+  bestTimes: '最佳用时',
+  rankUpTitle: '排名上升！',
+  levelCompleteTitle: '关卡完成！',
+  timeUpTitle: '时间到！',
+  timeUpSubtitle: '时间已用完，再试一次！',
+  defeatTitle: '挑战失败！',
+  defeatSubtitle: '生命已用完，再试一次！',
+  brokenCount: '已击碎',
+  elapsedTime: '用时',
+  howToTitle: '玩法说明',
+  howToRuleHeading: '每个彩色方块表示其同行和同列各需击碎的数量',
+  howToBreakDesc: '击碎目标方块',
+  howToFlagDesc: '用白块标记空格',
+  howToHighlightTitle: '行列高亮：',
+  howToHighlightDesc: '点击或悬停彩色方块，查看对应行列及剩余数量。',
+  howToLayersTitle: '多层蛋糕：',
+  howToLayersDesc: '共有 3 条生命。击碎全部目标即可碎裂华夫饼，进入下一层。',
+  ruleGuideAria: '规则图解',
+  colorNames: { 1: '蓝', 2: '绿', 3: '红', 4: '紫', 5: '橙', 6: '黄' },
+  blockNames: { 1: '蓝色方块', 2: '绿色方块', 3: '红色方块', 4: '紫色方块', 5: '橙色方块', 6: '黄色方块' },
+  ruleItemAria: (c, v) => `${c}色：横向 ${v} 格、纵向 ${v} 格`,
+  loadingPercent: (pct) => `加载中... ${pct}%`,
+  loadingToMenuLine1: '正在返回主菜单',
+  loadingToMenuLine2: '甜蜜小憩...',
+  loadingGameLine1: '正在准备新关卡',
+  loadingGameLine2: '数字变甜中...',
+  loadingAriaMenu: (pct) => `正在返回主菜单，百分之 ${pct}`,
+  loadingAriaGame: (pct) => `游戏加载中，百分之 ${pct}`,
+  boardAria: (size) => `${size}x${size} 拼图棋盘`,
+  clueAria: (r, c, name, v, rr, cr, hp, sat) =>
+    `第 ${r + 1} 行，第 ${c + 1} 列，${name}（行与列各 ${v}）${hp ? `，还差横 ${rr}、纵 ${cr}` : ''}${sat ? '，已完成' : ''}`,
+  playableAria: (r, c, s) => `第 ${r + 1} 行，第 ${c + 1} 列，${s}方块`,
+  cellFilled: '已击碎',
+  cellFlagged: '已标记',
+  cellWrong: '错误',
+  cellEmpty: '空',
+  darkBlock: '黑巧克力方块',
+  darkBlockCracked: '错误的碎黑巧克力方块',
+  whiteBlock: '安全的白巧克力方块',
+};
+
+const FR: Translations = {
+  appTitle: 'Puzzle Numérique',
+  menuSubtitle: 'Doux Puzzle de Nombres',
+  play: 'JOUER',
+  leaderboard: 'CLASSEMENT',
+  howToPlay: 'COMMENT JOUER ?',
+  settings: 'Paramètres',
+  languageLabel: 'Langue',
+  chooseLanguage: 'Choisir la langue',
+  mute: 'Couper le son',
+  unmute: 'Activer le son',
+  levelLabel: (n) => `Niveau ${n}`,
+  levelShort: (n) => `N${n}`,
+  layerTooltip: (d) => `Couche du gâteau (${d})`,
+  easy: 'Facile',
+  easyFull: 'Très Facile',
+  medium: 'Moyen',
+  hard: 'Difficile',
+  hardFull: 'Très Difficile',
+  timedTooltip: 'Limite de temps niveau moyen (10 min)',
+  heartsAria: (h, m) => `Vies restantes : ${h} / ${m}`,
+  heartFull: 'Cœur',
+  heartBroken: 'Cœur brisé',
+  guideTooltip: 'Guide des règles',
+  homeMenu: 'Menu principal',
+  tutorialFirst: 'Chaque bloc coloré indique un chiffre ; cassez exactement ce nombre sur sa ligne et sa colonne.',
+  tutorialFirstWarn: 'Ne cliquez pas au hasard si vous doutez.',
+  tutorialSecond: 'Cassez seulement les cases sûres ; marquez les autres en blanc.',
+  tutorialSecondWarn: 'Chaque erreur retire 1 vie.',
+  colorMapAria: 'Couleurs et chiffres des blocs',
+  toolBreak: 'Casser',
+  toolBreakAria: 'Mode casser',
+  toolBreakTitle: 'Casser (X)',
+  toolFlag: 'Marquer',
+  toolFlagAria: 'Mode marquer',
+  toolFlagTitle: 'Marquer (X)',
+  toolHint: 'Indice',
+  toolHintAria: (left) => `Indice (${left} restants)`,
+  toolHintTitle: (left) => `Indice (${left}) — H`,
+  toolReset: 'Rejouer',
+  toolResetAria: 'Réinitialiser le niveau',
+  toolResetTitle: 'Réinitialiser (R)',
+  toolbarAria: 'Contrôles du jeu',
+  settingsTitle: 'Paramètres',
+  closeSettings: 'Fermer les paramètres',
+  blockAppearance: 'Apparence',
+  classicFruit: 'Fruit Classique',
+  classicFruitDesc: 'Gelée unie',
+  numberedCandy: 'Chiffré',
+  numberedCandyDesc: 'Blocs numérotés',
+  backgroundMusic: 'Musique de fond',
+  soundEffects: 'Effets sonores',
+  on: 'Activé',
+  off: 'Désactivé',
+  close: 'Fermer',
+  ok: 'OK',
+  continueBtn: 'CONTINUER',
+  understood: 'Compris',
+  retry: 'RÉESSAYER',
+  mainMenu: 'MENU',
+  rankingTab: 'Classement (100)',
+  recordsTab: 'Records',
+  you: 'Vous',
+  jumpToMe: 'Me voir',
+  nextRankNeed: (n) => `+${n} pour monter`,
+  nextRankShort: (n) => `+${n}`,
+  atTheTop: 'Numéro 1 !',
+  atTheTopShort: '#1 !',
+  solved: 'Réussis',
+  streak: 'Série',
+  bestStreak: 'Record',
+  bestTimes: 'Meilleurs Temps',
+  rankUpTitle: 'MONTÉE !',
+  levelCompleteTitle: 'NIVEAU FINI !',
+  timeUpTitle: 'TEMPS ÉCOULÉ !',
+  timeUpSubtitle: 'Le temps est écoulé, réessayez !',
+  defeatTitle: 'PERDU !',
+  defeatSubtitle: 'Plus de vies, réessayez !',
+  brokenCount: 'Cassés',
+  elapsedTime: 'Temps',
+  howToTitle: 'Comment jouer ?',
+  howToRuleHeading: 'Chaque bloc coloré indique combien de cases casser en ligne ET colonne',
+  howToBreakDesc: 'Cassez les bonnes cases',
+  howToFlagDesc: 'Marquez les vides en blanc',
+  howToHighlightTitle: 'Guide ligne/colonne :',
+  howToHighlightDesc: 'Touchez ou survolez un bloc coloré pour voir sa ligne et le reste.',
+  howToLayersTitle: 'Couches :',
+  howToLayersDesc: 'Vous avez 3 vies. Cassez toutes les cibles pour ouvrir la couche suivante.',
+  ruleGuideAria: 'Guide visuel des règles',
+  colorNames: { 1: 'Bleu', 2: 'Vert', 3: 'Rouge', 4: 'Violet', 5: 'Orange', 6: 'Jaune' },
+  blockNames: { 1: 'Bloc Bleu', 2: 'Bloc Vert', 3: 'Bloc Rouge', 4: 'Bloc Violet', 5: 'Bloc Orange', 6: 'Bloc Jaune' },
+  ruleItemAria: (c, v) => `${c} : ${v} en bas et ${v} à côté`,
+  loadingPercent: (pct) => `CHARGEMENT... ${pct}%`,
+  loadingToMenuLine1: 'Retour au menu',
+  loadingToMenuLine2: 'Une pause sucrée...',
+  loadingGameLine1: 'Préparation des niveaux',
+  loadingGameLine2: 'Les chiffres s’adoucissent...',
+  loadingAriaMenu: (pct) => `Retour au menu, ${pct} pour cent`,
+  loadingAriaGame: (pct) => `Chargement du jeu, ${pct} pour cent`,
+  boardAria: (size) => `Grille ${size}x${size}`,
+  clueAria: (r, c, name, v, rr, cr, hp, sat) =>
+    `Ligne ${r + 1}, Colonne ${c + 1}, ${name} (${v} ligne et colonne)${hp ? `, reste ${rr} et ${cr}` : ''}${sat ? ', terminé' : ''}`,
+  playableAria: (r, c, s) => `Ligne ${r + 1}, Colonne ${c + 1}, case ${s}`,
+  cellFilled: 'cassée',
+  cellFlagged: 'marquée',
+  cellWrong: 'erronée',
+  cellEmpty: 'vide',
+  darkBlock: 'Bloc chocolat noir',
+  darkBlockCracked: 'Bloc erroné',
+  whiteBlock: 'Bloc chocolat blanc',
+};
+
+export const TRANSLATIONS: Record<LanguageCode, Translations> = {
+  tr: TR,
+  ru: RU,
+  es: ES,
+  zh: ZH,
+  en: EN,
+  fr: FR,
+};

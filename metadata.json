@@ -1,0 +1,6 @@
+{
+  "name": "Nümerik Bulmaca",
+  "description": "Sayılara göre kareleri doldurma bulmaca oyunu",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
